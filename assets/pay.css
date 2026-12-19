@@ -1,0 +1,15 @@
+/* Stripe payment form on RP Shop's order-pay page. Layout only; colours, fonts and buttons come from the theme
+   (rps-* classes are RP Shop's). */
+.rpss-form { display: grid; gap: 1rem; max-width: 100%; }
+.rpss-saved { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.rpss-saved legend { font-weight: 600; margin-block-end: 0.5rem; }
+.rpss-choice, .rpss-save { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.rpss-choice input, .rpss-save input { inline-size: 1.25rem; block-size: 1.25rem; flex: none; margin: 0; }
+.rpss-choice input:focus-visible, .rpss-save input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.rpss-element { min-height: 3rem; }
+.rpss-new { display: grid; gap: 0.75rem; }
+.rpss-new[hidden] { display: none; }
+.rpss-submit { min-height: 44px; }
+.rpss-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.rpss-submit[aria-busy="true"] { cursor: progress; }
+.rpss-status:focus { outline: none; }

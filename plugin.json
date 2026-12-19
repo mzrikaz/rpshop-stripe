@@ -1,0 +1,15 @@
+{
+  "name": "RP Shop Stripe Gateway",
+  "version": "0.1.3",
+  "description": "A RustPress plugin for Stripe card payments in RP Shop stores, and a drop-in replacement for WooCommerce Stripe Gateway.",
+  "author": "Witsberry Ltd",
+  "author_uri": "https://witsberry.com",
+  "plugin_uri": "https://github.com/mzrikaz/rpshop-stripe",
+  "license": "GPL-3.0-or-later",
+  "group": "Shop",
+  "runtime": "js",
+  "entry": "plugin.js",
+  "requires": ["rp-shop (>=0.25.0)"],
+  "permissions": ["content:read", "content:write", "options", "users", "network"],
+  "network": ["api.stripe.com"]
+}
