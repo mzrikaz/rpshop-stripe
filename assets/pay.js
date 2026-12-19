@@ -5,10 +5,23 @@
 // Flow: elements.submit() -> stripe.createConfirmationToken() -> POST /rpshop-stripe/pay -> next action if asked
 // (3D Secure, a bank page, a voucher, a QR code: stripe.handleNextAction) -> the return address, which checks the
 // payment on the server.
+// Stripe.js loads in the head with defer; on a Turbo visit it can arrive after this script: waits up to 10 seconds.
+// Set up on load and on every turbo:load (Back button, Turbo visits; this script sits in the head and runs once).
 (function () {
-  'use strict';
+'use strict';
+if (window.rpssPayLoaded) return;
+window.rpssPayLoaded = true;
+function boot(tries) {
   var form = document.querySelector('form.rpss-form[data-rpss]');
-  if (!form) return;
+  if (!form || form.getAttribute('data-rpss-init') === '1') return;
+  // A Turbo preview of a cached page is replaced at once: nothing is set up in it.
+  if (document.documentElement.hasAttribute('data-turbo-preview')) return;
+  if (typeof window.Stripe !== 'function' && tries > 0) {
+    window.setTimeout(function () { boot(tries - 1); }, 200);
+    return;
+  }
+  // data-rpss-init is set just before Stripe is set up (below); a failed Stripe.js load or set-up leaves it unset, so
+  // a later visit tries again.
   var cfg;
   try { cfg = JSON.parse(form.getAttribute('data-rpss') || '{}'); } catch (e) { return; }
   var status = form.querySelector('.rpss-status');
@@ -53,6 +66,12 @@
     var m = /^([a-z]{2,3})(?:-|$)/.exec(l);
     return m ? m[1] : 'auto';
   }
+  form.setAttribute('data-rpss-init', '1');
+  // A load that failed earlier on this page: its message goes.
+  say('');
+  if (loading) loading.hidden = false;
+  // Stripe refusing the set-up (a bad key or currency): said, and the next visit tries again.
+  try {
   var stripe = window.Stripe(cfg.pk, { locale: stripeLocale(cfg.locale) });
 
   // Look follows the theme: colours read from the page.
@@ -75,6 +94,13 @@
     wallets: cfg.express ? { applePay: 'never', googlePay: 'never' } : undefined,
   });
   element.mount(mount || holder);
+  } catch (err) {
+    try { if (element) element.destroy(); } catch (x) { /* never made */ }
+    form.removeAttribute('data-rpss-init');
+    if (loading) loading.hidden = true;
+    say('The secure payment form could not load. Please reload the page.');
+    return;
+  }
   element.on('ready', function () { ready = true; if (loading) loading.hidden = true; lock(busy); });
   element.on('loaderror', function () { if (loading) loading.hidden = true; say('The secure payment form could not load. Please reload the page.'); });
 
@@ -161,7 +187,8 @@
   });
 
   // Express buttons: shown only when this browser offers at least one wallet.
-  if (cfg.express && expressBox) {
+  // A failure here leaves the card form working, without wallet buttons.
+  if (cfg.express && expressBox) try {
     var t = cfg.express.type;
     var apple = { dark: 'black', light: 'white', 'light-outline': 'white-outline' }[cfg.express.theme] || 'black';
     var express = elements.create('expressCheckout', {
@@ -190,6 +217,29 @@
         unreachable();
       });
     });
+  } catch (err) {
+    try { if (express) express.destroy(); } catch (x) { /* never mounted */ }
+    express = null;
+    expressBox.hidden = true;
+  }
+  // Before Turbo keeps a copy of this page (Back button): Stripe's parts go and the form is as it came, so the copy
+  // is set up again when shown. Once per setup.
+  // Also before the next page is drawn: themes that never cache shop pages (Brisk) don't send before-cache.
+  document.addEventListener('turbo:before-cache', cleanup);
+  document.addEventListener('turbo:before-render', cleanup);
+  function cleanup() {
+    document.removeEventListener('turbo:before-cache', cleanup);
+    document.removeEventListener('turbo:before-render', cleanup);
+    try { element.destroy(); } catch (x) { /* already gone */ }
+    try { if (express) express.destroy(); } catch (x) { /* already gone */ }
+    form.removeAttribute('data-rpss-init');
+    if (loading) loading.hidden = false;
+    if (expressBox) expressBox.hidden = true;
+    say('');
   }
   lock(false);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(50); });
+else boot(50);
+document.addEventListener('turbo:load', function () { boot(50); });
 })();

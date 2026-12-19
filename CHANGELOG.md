@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.2
+- Express buttons show sooner:
+  - Stripe's script now loads at the top of the page under one fixed address, so the browser keeps its copy between pages and after plugin updates, and themes with instant page changes (such as Brisk) don't load it again on each product.
+  - The price is asked from the shop at the same time as Stripe checks the wallets, instead of after.
+  - A product or cart seen in the last 2 minutes shows its buttons straight away while the price is checked again behind them. The shop still checks the total when the customer pays.
+- The payment page's card form waits for Stripe's script when a theme with instant page changes opens it, and sets itself up again when you come back with the Back button.
+
+## 0.4.1
+- Fixed: on themes that change pages without a reload (such as Brisk), the express buttons could show twice, each with an empty red bar under it.
+
+## 0.4.0
+- Express buttons (Apple Pay, Google Pay, Link and the other wallets your Stripe dashboard turns on) on product pages, the cart page and the checkout page, each switched on or off in the settings. The wallet gives the address, email and phone; RP Shop adds shipping and tax for that address and makes the order, then the payment goes through. Needs RP Shop 0.28.0.
+- Express buttons pay the full price: coupons are used through the normal checkout, and the checkout's buttons hide when a coupon is typed. A line under the buttons links to your terms page (when you have one).
+- Signed-in customers' express orders go to their account. Guests can use them when guest checkout is on; no account is created.
+- Stores moved from WooCommerce keep the button places they chose there.
+
 ## 0.3.0
 - Disputes: when a customer disputes a payment, the order goes On hold with a note and you are told; if you win it goes back to where it was, if you lose it becomes Failed (needs RP Shop 0.27.0).
 - Every hour, orders still waiting for payment are checked against Stripe, so a missed webhook can't leave a paid order unpaid.

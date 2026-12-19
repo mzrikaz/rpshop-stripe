@@ -1,0 +1,17 @@
+/* Express buttons on product, cart and checkout pages (assets/express.js). Follows the theme's text colours. */
+.rpss-x { margin-block: 1rem; width: 100%; max-width: 100%; }
+.rpss-x[hidden] { display: none; }
+/* Waiting for a wallet and a price: kept rendered (Stripe's element keeps working), out of sight, no room taken. */
+.rpss-x.rpss-x-wait { visibility: hidden; height: 0; margin: 0; overflow: hidden; }
+.rpss-x-mount { min-height: 44px; }
+.rpss-x-mount[hidden] { display: none; }
+.rpss-x-terms { margin: 0.5rem 0 0; font-size: 0.875em; color: inherit; }
+.rpss-x-terms[hidden] { display: none; }
+.rpss-x-terms a, .rpss-x-status a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rpss-x-terms a:hover, .rpss-x-status a:hover { text-decoration-thickness: 2px; }
+.rpss-x-terms a:focus-visible, .rpss-x-status a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+/* Stays in the page (screen readers announce changes); takes no room while empty. */
+.rpss-x-status { margin: 0.5rem 0 0; }
+.rpss-x .rpss-x-status:empty { margin: 0; padding: 0; border: 0; background: none; min-height: 0; }
+.rpss-x-or { display: flex; align-items: center; gap: 0.75rem; margin: 1.25rem 0 0; font-size: 0.875em; color: inherit; }
+.rpss-x-or::before, .rpss-x-or::after { content: ""; flex: 1; border-top: 1px solid currentColor; opacity: 0.3; }

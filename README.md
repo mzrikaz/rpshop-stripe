@@ -12,7 +12,7 @@ Take payments with Stripe (cards, Apple Pay, Google Pay, Link and local payment 
 ## What it does
 - Card payments with Stripe's secure payment form, including 3D Secure.
 - Local payment methods in the same form: iDEAL, Bancontact, EPS, Przelewy24, BLIK, Klarna, Afterpay / Clearpay, Affirm, Alipay, WeChat Pay, Cash App Pay, SEPA Direct Debit, ACH, Boleto, OXXO, Multibanco and more. You turn them on in your Stripe dashboard (Settings › Payment methods); each customer sees the ones that fit their order.
-- Express checkout buttons on the payment page: Apple Pay, Google Pay, Link, Amazon Pay and other wallets your Stripe dashboard turns on.
+- Express checkout buttons on the payment page, and on product, cart and checkout pages if you choose: Apple Pay, Google Pay, Link, Amazon Pay and other wallets your Stripe dashboard turns on. The wallet gives the address; shipping and tax are added for it.
 - Vouchers and bank transfers wait On hold with a link to the voucher until Stripe confirms the payment.
 - Payment details go straight from the customer's browser to Stripe. Your site never sees or stores them.
 - Charge at once, or authorize now and capture later from the order screen (in full or in part).
@@ -27,7 +27,7 @@ Take payments with Stripe (cards, Apple Pay, Google Pay, Link and local payment 
 
 ## Requirements
 - RustPress 0.1.36 or later.
-- RP Shop 0.27.0 or later.
+- RP Shop 0.28.0 or later.
 - A Stripe account.
 
 ## Installation
@@ -40,7 +40,8 @@ Take payments with Stripe (cards, Apple Pay, Google Pay, Link and local payment 
 - **Set up the webhook now:** tick it and save. The plugin creates the webhook in your Stripe account for the mode in use and stores its signing secret.
 - **Test mode:** uses your test keys. Turn it off to take real payments.
 - **Capture payments at once:** turn off to authorize only. Authorizations expire after 7 days.
-- **Express checkout buttons:** on or off, with button text, colour and height. Saving with them on registers your domain for Apple Pay (a public https address is needed).
+- **Express checkout buttons:** on or off, with button text, colour and height, and whether they also show on product pages, the cart page and the checkout page. They pay the full price (coupons go through the normal checkout) and show a line linking to your terms page. Saving with them on registers your domain for Apple Pay (a public https address is needed).
+- Themes that replace RP Shop's product, cart or checkout templates can choose where the buttons go with `<div class="rps-express" data-rps-express="product" hidden></div>` (or `cart`, `checkout`); without it they go under the buy button, in the cart totals or above the checkout form.
 - **Saved cards**, **Payment form layout**, **Order number on card statements**, **Debug log**.
 - Which payment methods show is set in your Stripe dashboard, not here.
 
@@ -53,6 +54,7 @@ Take payments with Stripe (cards, Apple Pay, Google Pay, Link and local payment 
 Not included (they need WooCommerce itself): the block checkout, WooCommerce Subscriptions and Pre-Orders, Terminal (in-person payments in the WooCommerce app), "Connect with Stripe" sign-in (use API keys instead), WooCommerce inbox notes and usage tracking, and the Agentic Commerce product feed. Express buttons on product and cart pages come in a later release.
 
 ## Privacy and outside services
+- With express buttons on product, cart or checkout pages, Stripe.js (from js.stripe.com) also loads on those pages, so Stripe can show the wallets the visitor's browser offers.
 - The plugin talks to Stripe (api.stripe.com) from your server, and loads Stripe.js from js.stripe.com on the payment page of orders paid with Stripe. Stripe's privacy policy applies: https://stripe.com/privacy
 - Sent to Stripe for each payment: amount, currency, order number, the customer's name, email and phone, the delivery address (name, phone, address), and your site address. For signed-in customers, a Stripe customer record is also made with their name, email, phone, username and account number.
 

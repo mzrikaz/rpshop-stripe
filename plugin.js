@@ -5,6 +5,9 @@ require('./lib/gateway.js').register(rp);
 require('./lib/settings-screen.js').register(rp);
 require('./lib/form.js').register(rp);
 require('./lib/pay-route.js').register(rp);
+// Express buttons on product, cart and checkout pages (0.4.0).
+require('./lib/express-route.js').register(rp);
+require('./lib/express-assets.js').register(rp);
 require('./lib/webhook.js').register(rp);
 require('./lib/refund.js').register(rp);
 require('./lib/capture.js').register(rp);
