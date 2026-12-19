@@ -18,12 +18,16 @@ Take payments with Stripe (cards, Apple Pay, Google Pay, Link and local payment 
 - Charge at once, or authorize now and capture later from the order screen (in full or in part).
 - Refunds from the order screen, in full or in part. Refunds you make in the Stripe dashboard are added to the order too.
 - Saved cards for signed-in customers, kept by Stripe. Customers manage them in My account.
-- Webhooks set up for you from the settings screen.
+- Webhooks set up for you from the settings screen, plus an hourly check with Stripe so a missed webhook can't leave a paid order unpaid.
+- Disputes put the order On hold and tell you; the outcome moves it on.
+- Emails you and the customer if a refund fails at Stripe.
+- Personal data export and erase (Tools › Export / Erase Personal Data) include the Stripe records.
+- Read-only AI tools for your site's agents: balance, charges, payments, disputes, payouts.
 - Test mode with your Stripe test keys.
 
 ## Requirements
 - RustPress 0.1.36 or later.
-- RP Shop 0.26.0 or later.
+- RP Shop 0.27.0 or later.
 - A Stripe account.
 
 ## Installation

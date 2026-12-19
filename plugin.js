@@ -9,5 +9,8 @@ require('./lib/webhook.js').register(rp);
 require('./lib/refund.js').register(rp);
 require('./lib/capture.js').register(rp);
 require('./lib/saved-cards.js').register(rp);
+require('./lib/reconcile.js').register(rp);
+require('./lib/privacy.js').register(rp);
+require('./lib/ai-tools.js').register(rp);
 
 rp.run();

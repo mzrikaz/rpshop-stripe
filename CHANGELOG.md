@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+- Disputes: when a customer disputes a payment, the order goes On hold with a note and you are told; if you win it goes back to where it was, if you lose it becomes Failed (needs RP Shop 0.27.0).
+- Every hour, orders still waiting for payment are checked against Stripe, so a missed webhook can't leave a paid order unpaid.
+- Personal data: Tools › Export / Erase Personal Data now include the Stripe IDs kept on a customer's orders and account.
+- When a refund fails at Stripe, the store and the customer get an email (as the WooCommerce plugin did). This version asks for permission to send email.
+- AI tools for your agents (read only): Stripe balance, charges, a payment or an order's payment, disputes, payouts and balance transactions.
+- After updating: in Shop › Settings › Payments › Stripe, tick "Set up the webhook now" and save once, so Stripe also sends disputes and voucher updates to the store.
+
 ## 0.2.0
 - Local payment methods: iDEAL, Bancontact, EPS, Przelewy24, BLIK, Klarna, Afterpay / Clearpay, Affirm, Alipay, WeChat Pay, Cash App Pay, SEPA Direct Debit, ACH, Boleto, OXXO, Multibanco and the others Stripe offers. Turn them on in your Stripe dashboard (Settings › Payment methods): customers see the ones that fit their order inside Stripe's payment form, under one "Stripe" choice.
 - Express checkout buttons on the payment page: Apple Pay, Google Pay, Link, Amazon Pay and other wallets your Stripe dashboard turns on. Button text, colour and height are in the settings. Saving with the buttons on registers your domain for Apple Pay.
