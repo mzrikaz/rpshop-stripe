@@ -1,7 +1,10 @@
-// Order-pay page: Stripe's Payment Element in the form lib/form.js prints (data-rpss holds the settings).
-// Card details go from this browser to Stripe; this site only gets a payment method ID (pm_...).
-// Flow: elements.submit() -> stripe.createPaymentMethod() -> POST /rpshop-stripe/pay -> 3D Secure if asked
-// (stripe.handleNextAction) -> the return address, which checks the payment on the server.
+// Order-pay page: Stripe's Payment Element (cards and the local methods the Stripe dashboard turns on) and, when on,
+// the Express Checkout Element (Apple Pay, Google Pay, Link, Amazon Pay...) in the form lib/form.js prints
+// (data-rpss holds the settings). Payment details go from this browser to Stripe; this site gets only a confirmation
+// token (ctoken_...) or a saved card's ID.
+// Flow: elements.submit() -> stripe.createConfirmationToken() -> POST /rpshop-stripe/pay -> next action if asked
+// (3D Secure, a bank page, a voucher, a QR code: stripe.handleNextAction) -> the return address, which checks the
+// payment on the server.
 (function () {
   'use strict';
   var form = document.querySelector('form.rpss-form[data-rpss]');
@@ -15,6 +18,7 @@
   var loading = form.querySelector('.rpss-loading');
   var newBox = form.querySelector('.rpss-new');
   var saveBox = form.querySelector('input[name="rpss_save"]');
+  var expressBox = form.querySelector('.rpss-express');
   var busy = false;
   var ready = false;
 
@@ -38,7 +42,7 @@
 
   if (typeof window.Stripe !== 'function') {
     if (loading) loading.hidden = true;
-    say('The secure card form could not load. Please check your connection and reload the page.');
+    say('The secure payment form could not load. Please check your connection and reload the page.');
     return;
   }
   // Stripe.js takes a language, plus a region only for these few; others get the language alone.
@@ -51,30 +55,30 @@
   }
   var stripe = window.Stripe(cfg.pk, { locale: stripeLocale(cfg.locale) });
 
-  // Look follows the theme: colours and font read from the page.
+  // Look follows the theme: colours read from the page.
   var css = window.getComputedStyle(form);
   var btn = window.getComputedStyle(button);
   // A transparent button background is no colour to give Stripe.
   var primary = /^rgba\(.*,\s*0\)$|^transparent$/.test(btn.backgroundColor) ? undefined : btn.backgroundColor;
-  var opts = {
+  // Deferred intent: the methods shown are the Stripe dashboard's that fit this amount, currency and capture choice.
+  var elements = stripe.elements({
     mode: 'payment',
     amount: cfg.amount,
     currency: cfg.currency,
     captureMethod: cfg.capture,
-    paymentMethodCreation: 'manual',
-    paymentMethodTypes: cfg.types,
     appearance: { theme: 'stripe', variables: { colorPrimary: primary, colorText: css.color || undefined, borderRadius: btn.borderRadius || undefined } },
-  };
-  var elements = stripe.elements(opts);
+  });
   var element = elements.create('payment', {
-    layout: cfg.layout === 'tabs' ? 'tabs' : { type: 'accordion', defaultCollapsed: false, radios: false, spacedAccordionItems: false },
+    layout: cfg.layout === 'tabs' ? 'tabs' : { type: 'accordion', defaultCollapsed: false, radios: true, spacedAccordionItems: false },
     defaultValues: { billingDetails: { name: cfg.billing.name, email: cfg.billing.email, phone: cfg.billing.phone, address: cfg.address } },
+    // With express buttons on, wallets sit there, not twice.
+    wallets: cfg.express ? { applePay: 'never', googlePay: 'never' } : undefined,
   });
   element.mount(mount || holder);
   element.on('ready', function () { ready = true; if (loading) loading.hidden = true; lock(busy); });
-  element.on('loaderror', function () { if (loading) loading.hidden = true; say('The secure card form could not load. Please reload the page.'); });
+  element.on('loaderror', function () { if (loading) loading.hidden = true; say('The secure payment form could not load. Please reload the page.'); });
 
-  // Saved cards: the new-card form shows only for "Use a new card".
+  // Saved cards: the payment form shows only for "Use a new card".
   Array.prototype.forEach.call(form.querySelectorAll('input[name="rpss_card"]'), function (r) {
     r.addEventListener('change', function () {
       newBox.hidden = chosen() !== 'new';
@@ -105,19 +109,39 @@
     window.crypto.getRandomValues(b);
     return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
   }
+  function base() { return { order_id: cfg.order_id, key: cfg.key, nonce: cfg.nonce, return_to: cfg.return_to, attempt: attemptId() }; }
   function withIntent(url, id) { return url + (url.indexOf('?') === -1 ? '?' : '&') + 'payment_intent=' + encodeURIComponent(id); }
 
+  // The server's answer. Resolves true when the payment went on (redirect), false when the shopper stays.
   function handle(answer) {
-    if (answer && answer.redirect) return go(answer.redirect);
+    if (answer && answer.redirect) { go(answer.redirect); return Promise.resolve(true); }
     if (answer && answer.action === 'next' && answer.client_secret) {
+      // 3D Secure, a bank's page, a voucher or a QR code; then the return address checks the result on the server.
       return stripe.handleNextAction({ clientSecret: answer.client_secret }).then(function (res) {
-        if (res.error) { say(res.error.message || 'The payment was not confirmed.'); lock(false); return; }
-        // The return address checks the result on the server and opens the thank-you page.
+        if (res.error) { say(res.error.message || 'The payment was not confirmed.'); lock(false); return false; }
         go(withIntent(answer.return_url, res.paymentIntent.id));
+        return true;
       });
     }
     say((answer && answer.error) || 'The payment could not be completed. Please try again.');
     lock(false);
+    return Promise.resolve(false);
+  }
+  function unreachable() { say('We could not reach the shop. Please check your email before trying again.'); lock(false); return false; }
+
+  // A confirmation token from the elements group (Payment Element or a wallet), then the server.
+  function payWithToken(params, save) {
+    return elements.submit().then(function (r) {
+      if (r.error) { say(r.error.message); lock(false); return null; }
+      return stripe.createConfirmationToken(params ? { elements: elements, params: params } : { elements: elements });
+    }).then(function (r) {
+      if (!r) return false;
+      if (r.error) { say(r.error.message); lock(false); return false; }
+      var b = base();
+      b.confirmation_token = r.confirmationToken.id;
+      b.save = !!save;
+      return post(b).then(handle);
+    });
   }
 
   form.addEventListener('submit', function (ev) {
@@ -125,26 +149,47 @@
     if (busy) return;
     say('');
     lock(true);
-    var base = { order_id: cfg.order_id, key: cfg.key, nonce: cfg.nonce, return_to: cfg.return_to, attempt: attemptId() };
     var pick = chosen();
     if (pick !== 'new') {
-      base.saved = pick;
-      post(base).then(handle).catch(function () { say('The payment was not confirmed. Please check your email before trying again.'); lock(false); });
+      var b = base();
+      b.saved = pick;
+      post(b).then(handle).catch(function () { say('The payment was not confirmed. Please check your email before trying again.'); lock(false); });
       return;
     }
-    elements.submit().then(function (r) {
-      if (r.error) { say(r.error.message); lock(false); return null; }
-      return stripe.createPaymentMethod({ elements: elements, params: { billing_details: { name: cfg.billing.name, email: cfg.billing.email, phone: cfg.billing.phone } } });
-    }).then(function (r) {
-      if (!r) return;
-      if (r.error) { say(r.error.message); lock(false); return; }
-      base.payment_method = r.paymentMethod.id;
-      base.save = !!(saveBox && saveBox.checked);
-      return post(base).then(handle);
-    }).catch(function () {
-      say('We could not reach the shop. Please check your email before trying again.');
-      lock(false);
-    });
+    payWithToken({ payment_method_data: { billing_details: { name: cfg.billing.name, email: cfg.billing.email, phone: cfg.billing.phone } } }, saveBox && saveBox.checked)
+      .catch(unreachable);
   });
+
+  // Express buttons: shown only when this browser offers at least one wallet.
+  if (cfg.express && expressBox) {
+    var t = cfg.express.type;
+    var apple = { dark: 'black', light: 'white', 'light-outline': 'white-outline' }[cfg.express.theme] || 'black';
+    var express = elements.create('expressCheckout', {
+      buttonType: { applePay: t, googlePay: t },
+      buttonTheme: { applePay: apple, googlePay: cfg.express.theme === 'dark' ? 'black' : 'white' },
+      buttonHeight: cfg.express.height,
+    });
+    express.mount(expressBox.querySelector('.rpss-express-mount'));
+    express.on('ready', function (e) {
+      var any = e && e.availablePaymentMethods && Object.keys(e.availablePaymentMethods).some(function (k) { return e.availablePaymentMethods[k]; });
+      expressBox.hidden = !any;
+    });
+    express.on('click', function (e) {
+      if (busy) return;
+      e.resolve();
+    });
+    express.on('cancel', function () { lock(false); });
+    express.on('confirm', function (e) {
+      say('');
+      lock(true);
+      // The wallet supplies its own billing details. The save choice goes along: the token and the server must agree.
+      payWithToken(null, !!(saveBox && saveBox.checked)).then(function (ok) {
+        if (!ok && e.paymentFailed) e.paymentFailed({ reason: 'fail' });
+      }).catch(function () {
+        if (e.paymentFailed) e.paymentFailed({ reason: 'fail' });
+        unreachable();
+      });
+    });
+  }
   lock(false);
 })();

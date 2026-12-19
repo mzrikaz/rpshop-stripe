@@ -13,3 +13,8 @@
 .rpss-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 .rpss-submit[aria-busy="true"] { cursor: progress; }
 .rpss-status:focus { outline: none; }
+.rpss-express { display: grid; gap: 0.75rem; }
+.rpss-express[hidden] { display: none; }
+.rpss-express-mount { min-height: 44px; }
+.rpss-or { display: flex; align-items: center; gap: 0.75rem; margin: 0; font-size: 0.875em; }
+.rpss-or::before, .rpss-or::after { content: ""; flex: 1; border-block-start: 1px solid currentColor; opacity: 0.3; }

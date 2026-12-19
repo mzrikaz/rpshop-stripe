@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+- Local payment methods: iDEAL, Bancontact, EPS, Przelewy24, BLIK, Klarna, Afterpay / Clearpay, Affirm, Alipay, WeChat Pay, Cash App Pay, SEPA Direct Debit, ACH, Boleto, OXXO, Multibanco and the others Stripe offers. Turn them on in your Stripe dashboard (Settings › Payment methods): customers see the ones that fit their order inside Stripe's payment form, under one "Stripe" choice.
+- Express checkout buttons on the payment page: Apple Pay, Google Pay, Link, Amazon Pay and other wallets your Stripe dashboard turns on. Button text, colour and height are in the settings. Saving with the buttons on registers your domain for Apple Pay.
+- Vouchers and bank transfers (Boleto, OXXO, Multibanco, Konbini, bank transfer, ACH): the order waits On hold with a link to the voucher until Stripe tells the store it is paid; an expired voucher marks the order Failed.
+- Orders a WooCommerce store took with the older per-method choices (stripe_ideal, stripe_sepa_debit...) are refunded and updated through this plugin too (needs RP Shop 0.26.0).
+- The separate "Link by Stripe" setting is gone: Link follows your Stripe dashboard like the other methods.
+- After updating: in Shop › Settings › Payments › Stripe, tick "Set up the webhook now" and save once. The webhook then also tells the store about vouchers waiting to be paid and ones that expire.
+- The delivery address is now sent to Stripe with the payment (some methods, such as Afterpay / Clearpay, need it).
+
 ## 0.1.3
 - First public release (early): card payments are set up and working in test mode; more payment checks follow in the next releases. Homepage link points to the plugin's GitHub page.
 
