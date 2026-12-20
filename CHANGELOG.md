@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.0
+- An empty cart page no longer downloads Stripe's script (no express buttons can show there).
+- Level 3 card data for US stores, as the WooCommerce plugin sends it: card payments include the order's products, quantities, tax, discounts, shipping and ZIP codes, which can lower card fees for business and purchasing cards. Sent only when the shop's country is the United States (Shop › Settings › General) and the payment is a card. If Stripe refuses it (accounts without Level 3), the payment goes through without it. Needs RP Shop 0.31.0.
+- Declared again as the replacement for WooCommerce Stripe Gateway (RustPress 0.1.39 lets RP Shop hand that name to this plugin): it owns the old plugin's settings directly and no longer asks for permission to read all site settings. Needs RustPress 0.1.39. A failed refund is still shown in the admin's notifications; the extra email to the site's admin address is sent only if RustPress lets the plugin read that address.
+
+## 0.6.0
+- My account › Payment methods: customers can add a card (or a bank debit such as SEPA, when on in your Stripe dashboard) without buying. Saved bank debits, Link and other reusable methods now show there next to cards. The payment page still offers saved cards. Needs RP Shop 0.30.0.
+- No second charge for the same purchase: a customer who pays, loses the answer and places the same order again within two minutes is shown the paid order ("you were not charged again") instead of paying twice.
+- Missed webhooks are caught up: every hour the store asks Stripe for events it failed to deliver (payments, refunds, disputes, fraud reviews) and handles them. This also works on a local test site.
+- New setting "Business name in wallets" (the old plugin's Statement Descriptor): the name shown in Apple Pay and Google Pay sheets. Moved stores keep the one they had.
+
+## 0.5.0
+- Fraud reviews: when Stripe Radar holds a payment for review, the order goes On hold with a note and you are told. When you approve it in Stripe, the order goes back to Processing; if you refund it there, it stays on hold for you to decide. Needs RP Shop 0.29.0.
+- New "Re-check payment with Stripe" button on pending, failed and on-hold orders: reads the payment from Stripe now and updates the order, for when a webhook was missed.
+- Store health: the Stripe settings show how the webhooks are doing (the last one handled, or why the last one failed) and whether your Stripe account needs details. Once a day you are told if Stripe needs account details, the webhook is missing, turned off or points elsewhere, or webhooks keep failing. You are also told when Stripe stops answering the store.
+- New AI tool account_summary (read only): the Stripe account's state and the webhook health.
+- After updating: tick "Set up the webhook now" in the Stripe settings and save once, so Stripe also sends fraud reviews.
+
 ## 0.4.2
 - Express buttons show sooner:
   - Stripe's script now loads at the top of the page under one fixed address, so the browser keeps its copy between pages and after plugin updates, and themes with instant page changes (such as Brisk) don't load it again on each product.

@@ -283,6 +283,8 @@
       buttonType: { applePay: t, googlePay: t },
       buttonTheme: { applePay: apple, googlePay: cfg.theme === 'dark' ? 'black' : 'white' },
       buttonHeight: cfg.height,
+      // The store's name in the wallet sheet (Stripe's account name when not set).
+      business: cfg.business ? { name: cfg.business } : undefined,
     });
     express.mount(mountEl);
     function wallets(m) {

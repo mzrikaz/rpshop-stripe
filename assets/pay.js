@@ -195,6 +195,8 @@ function boot(tries) {
       buttonType: { applePay: t, googlePay: t },
       buttonTheme: { applePay: apple, googlePay: cfg.express.theme === 'dark' ? 'black' : 'white' },
       buttonHeight: cfg.express.height,
+      // The store's name in the wallet sheet (Stripe's account name when not set).
+      business: cfg.express.business ? { name: cfg.express.business } : undefined,
     });
     express.mount(expressBox.querySelector('.rpss-express-mount'));
     express.on('ready', function (e) {

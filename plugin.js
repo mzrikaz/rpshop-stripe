@@ -9,6 +9,12 @@ require('./lib/pay-route.js').register(rp);
 require('./lib/express-route.js').register(rp);
 require('./lib/express-assets.js').register(rp);
 require('./lib/webhook.js').register(rp);
+// "Re-check payment with Stripe" on RP Shop's order screen (0.5.0).
+// My account: add a payment method (0.6.0).
+require('./lib/add-method.js').register(rp);
+// No second charge for the same purchase moments later (0.6.0).
+require('./lib/duplicate.js').register(rp);
+require('./lib/order-actions.js').register(rp);
 require('./lib/refund.js').register(rp);
 require('./lib/capture.js').register(rp);
 require('./lib/saved-cards.js').register(rp);
