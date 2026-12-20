@@ -1,6 +1,6 @@
 {
   "name": "RP Shop Stripe Gateway",
-  "version": "0.7.0",
+  "version": "0.7.2",
   "description": "A RustPress plugin for Stripe payments in RP Shop stores: cards, Apple Pay, Google Pay, Link and local payment methods. A drop-in replacement for WooCommerce Stripe Gateway.",
   "author": "Witsberry Ltd",
   "author_uri": "https://witsberry.com",

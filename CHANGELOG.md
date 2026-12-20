@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.2
+- Card refunds that fail at Stripe after being accepted are now noticed: Stripe reports these with newer refund events (refund.failed, refund.updated), which the store now handles. You are told, and the customer gets the failed-refund email.
+- Refund, dispute and fraud review updates are retried when Stripe can't be asked about them right away (busy, no answer), instead of being skipped.
+- The AI tool for Stripe balance entries showed refunds and other negative amounts as blank; they now show with a minus sign.
+- After updating: in Shop › Settings › Payments › Stripe, tick "Set up the webhook now" and save once, so Stripe sends the new refund events. Until then the daily health check tells you the webhook needs updating.
+
+## 0.7.1
+- Fixed: the Stripe settings and the store health check always said no webhook had arrived, although webhooks were received and handled. The webhook record is now kept (up to 30 days, renewed by each webhook), so the status, the daily health notice and the AI status tool show the last one.
+
 ## 0.7.0
 - An empty cart page no longer downloads Stripe's script (no express buttons can show there).
 - Level 3 card data for US stores, as the WooCommerce plugin sends it: card payments include the order's products, quantities, tax, discounts, shipping and ZIP codes, which can lower card fees for business and purchasing cards. Sent only when the shop's country is the United States (Shop › Settings › General) and the payment is a card. If Stripe refuses it (accounts without Level 3), the payment goes through without it. Needs RP Shop 0.31.0.
